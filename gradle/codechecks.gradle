@@ -7,7 +7,7 @@
  */
  
 // checks
-apply plugin: 'findbugs'
+apply plugin: 'com.github.spotbugs'
 apply plugin: 'pmd'
 apply plugin: 'checkstyle'  
 apply from: rootProject.file('gradle/jacoco.gradle')
@@ -15,15 +15,29 @@ apply from: rootProject.file('gradle/jacoco.gradle')
 
 checkstyle {
     ignoreFailures = false
-    toolVersion = "8.10.1"
+    toolVersion = "10.12.4"
     configFile = rootProject.file('gradle/config/checkstyle.xml')
 }
-// exclude the checkstyle, findbugsTest, pmdTest on test source.. 
-gradle.startParameter.excludedTaskNames += ["checkstyleTest", "findbugsTest", "pmdTest"]
+
+// exclude the checkstyle, spotbugsTest, pmdTest on test source.. 
+gradle.startParameter.excludedTaskNames += ["checkstyleTest", "spotbugsMain", "spotbugsTest", "pmdTest"]
 
 pmd {
-    toolVersion = '5.4.1'
+    toolVersion = '7.0.0'
     ruleSetFiles = rootProject.files('gradle/config/pmd.xml')
+}
+
+spotbugs {
+    toolVersion = '4.7.3'
+    reportLevel = 'low'
+}
+
+// Configure SpotBugs reports
+spotbugsMain {
+    reports {
+        xml.enabled = true
+        html.enabled = true
+    }
 }
 
 // even if the task fails (doesn't pass checks), we still try to write out the html report
@@ -35,11 +49,11 @@ gradle.taskGraph.afterTask { task, TaskState state ->
                  out: "$task.project.checkstyle.reportsDir/main.html") { // to pass parameters to the xsl
           param(name:"output.dir", expression: "$task.project.checkstyle.reportsDir")
        }
-   } else if (task.name.equals(findbugsMain.name) &&
-              file("$task.project.findbugs.reportsDir/main.xml").exists()) {
-      ant.xslt(in: "$task.project.findbugs.reportsDir/main.xml",
+   } else if (task.name.equals(spotbugsMain.name) &&
+              file("$task.project.spotbugs.reportsDir/main.xml").exists()) {
+      ant.xslt(in: "$task.project.spotbugs.reportsDir/main.xml",
                style: rootProject.file("gradle/config/findbugs.xsl"),
-               out:"$task.project.findbugs.reportsDir/main.html")
+               out:"$task.project.spotbugs.reportsDir/main.html")
    }
 }
 

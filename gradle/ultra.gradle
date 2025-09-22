@@ -12,7 +12,7 @@ import java.text.SimpleDateFormat
 
 task createWrapper(type: Wrapper) {
   description = "Create a gradle wrapper for you project"
-  gradleVersion = '4.10.1'
+  gradleVersion = '8.5'
 }
 
 tasks.withType(GroovyCompile) {
@@ -63,6 +63,9 @@ allprojects {
   apply plugin: 'java'
   apply plugin: 'signing'
 
+  // Set Java version compatibility
+  sourceCompatibility = JavaVersion.VERSION_21
+  targetCompatibility = JavaVersion.VERSION_21
 
   // IDE support
   apply from: rootProject.file('gradle/ide.gradle')
